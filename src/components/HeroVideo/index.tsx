@@ -22,11 +22,16 @@ export function clipForHour(hour: number): Clip {
 }
 
 // 映像を差し替えたら上げる。端末に残った古い映像が流れるのを防ぐ
-const ASSET_VERSION = 2
+const ASSET_VERSION = 3
 
 // 最後の画を見せておく時間と、最初に戻るときの溶け込みの時間（ミリ秒）
 const HOLD_MS = 3000
 const FADE_MS = 1200
+
+// 確認用: ?sky=dawn のように付けると、時刻に関係なくその映像を出す
+function pickClip(params: URLSearchParams): Clip {
+  return CLIPS.find(c => c.id === params.get('sky')) ?? clipForHour(new Date().getHours())
+}
 
 interface Scene {
   clip: Clip
@@ -51,10 +56,11 @@ export default function HeroVideo({ compact }: Props) {
   useEffect(() => {
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const shared = new URLSearchParams(window.location.search).has('q')
+    const params = new URLSearchParams(window.location.search)
+    const shared = params.has('q')
     /* eslint-disable-next-line react-hooks/set-state-in-effect */
     setScene({
-      clip: clipForHour(new Date().getHours()),
+      clip: pickClip(params),
       size: window.matchMedia('(max-width: 700px)').matches ? 'sp' : 'pc',
       playable: !(saveData || reduced || shared),
     })
