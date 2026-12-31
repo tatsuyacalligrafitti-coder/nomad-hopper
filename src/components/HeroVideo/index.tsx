@@ -13,6 +13,7 @@ interface Clip {
 
 const CLIPS: Clip[] = [
   { id: 'dawn', from: 5 },
+  { id: 'day', from: 10 },
   { id: 'night', from: 17 },
 ]
 
