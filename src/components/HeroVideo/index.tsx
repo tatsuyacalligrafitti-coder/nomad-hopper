@@ -9,12 +9,11 @@ import { useEffect, useRef, useState } from 'react'
 interface Clip {
   id: string
   from: number // この時刻から（端末の時計・0〜23時）
-  caption: string
 }
 
 const CLIPS: Clip[] = [
-  { id: 'dawn', from: 5, caption: '機内から、日の出　2026年12月29日　撮影：植松辰也' },
-  { id: 'night', from: 17, caption: '成田空港を離陸　2026年12月19日　撮影：植松辰也' },
+  { id: 'dawn', from: 5 },
+  { id: 'night', from: 17 },
 ]
 
 // from の昇順で、いまの時刻を含む最後の1件。どれより早い時刻は前日からの続きとして末尾を使う
@@ -157,15 +156,6 @@ export default function HeroVideo({ compact }: Props) {
           世界は思ったより、<br className={compact ? 'hidden' : ''} />近い。
         </h1>
       </div>
-
-      {scene && !compact && (
-        <p
-          className="absolute inset-x-0 bottom-12 mx-auto max-w-6xl px-6 text-[11px] min-[701px]:text-[13px] text-white"
-          style={{ textShadow: '0 1px 5px rgba(0,0,0,0.85)' }}
-        >
-          {scene.clip.caption}
-        </p>
-      )}
 
       {showVideo && (
         <button
