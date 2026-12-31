@@ -14,8 +14,9 @@ function unifiedToSearchBarFormat(uq: UnifiedQuery): ParsedQuery | MultiCityPars
     }
   }
   const dep = uq.legs[0]
-  // LLM returns date_role:'departure' for both legs of round-trip; fallback to legs[1]
-  const ret = uq.legs.find(l => l.date_role === 'arrival') ?? (uq.type === 'round-trip' ? uq.legs[1] : undefined)
+  // 帰りは「往復の2つめの区間」で決め、date_role の印は使わない（page.tsx の unifiedToSearchQuery と同じ扱い）。
+  // 片道の「3/10に着きたい」も 'arrival' で返るため、印を見ると同日帰りの往復になる。
+  const ret = uq.type === 'round-trip' ? uq.legs[1] : undefined
   return {
     origin: dep?.origin ?? null,
     destination: dep?.destination ?? null,

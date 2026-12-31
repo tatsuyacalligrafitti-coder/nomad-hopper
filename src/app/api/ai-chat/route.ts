@@ -21,7 +21,14 @@ const BASE_SYSTEM = `あなたはNomad Hopperの旅行AIアシスタントです
 <flight_search>
 {"query": "YYYY年MM月DD日にXXからYYへ", "label": "✈️ XX→YY MM月DD日を検索する"}
 </flight_search>
-queryは必ず「YYYY年MM月DD日にXXからYYへ」形式の自然な日本語。機械的文字列（例：「東京 バリ島 2025-04-29」）は絶対禁止。
+queryは片道なら必ず「YYYY年MM月DD日にXXからYYへ」形式の自然な日本語。機械的文字列（例：「東京 バリ島 2025-04-29」）は絶対禁止。
+
+往復の場合（帰国日・帰りの日付がわかっている場合）は、往路と復路を別々のタグに分けず、必ず1件にまとめる：
+<flight_search>
+{"query": "YYYY年MM月DD日にXXからYYへ、YYYY年MM月DD日に帰ってくる", "label": "✈️ XX⇄YY MM月DD日〜MM月DD日の往復を検索する"}
+</flight_search>
+往路と復路を片道2件に分けると、往復ではなく片道の価格が表示されてしまうため禁止。
+往復を希望しているのに帰りの日付が不明な場合は、片道のタグを出さず、帰りの日付をユーザーに確認する。
 
 【ケース2】日程・出発地・目的地のいずれかが不明な抽象的な相談の場合：
 <flight_search>タグは出力しない。代わりに以下を出力：
