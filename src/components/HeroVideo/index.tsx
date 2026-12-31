@@ -22,6 +22,10 @@ export function clipForHour(hour: number): Clip {
   return [...CLIPS].reverse().find(c => hour >= c.from) ?? CLIPS[CLIPS.length - 1]
 }
 
+// 最後の画を見せておく時間と、最初に戻るときの溶け込みの時間（ミリ秒）
+const HOLD_MS = 3000
+const FADE_MS = 1200
+
 interface Scene {
   clip: Clip
   size: 'pc' | 'sp'
@@ -36,8 +40,9 @@ interface Props {
 export default function HeroVideo({ compact }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [scene, setScene] = useState<Scene | null>(null)
-  const [started, setStarted] = useState(false)
-  const [status, setStatus] = useState<'playing' | 'paused' | 'ended'>('paused')
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [visible, setVisible] = useState(false)
+  const [playing, setPlaying] = useState(false)
 
   // 意図的なパターン: 端末の時計・画面幅・通信や動きの設定というReact外部の状態を
   // マウント後に読む。サーバー側の表示とずれないよう effect 内で行う。
@@ -65,11 +70,39 @@ export default function HeroVideo({ compact }: Props) {
     })
   }, [showVideo])
 
+  const clearTimer = () => {
+    if (timerRef.current) clearTimeout(timerRef.current)
+    timerRef.current = null
+  }
+
+  useEffect(() => clearTimer, [showVideo])
+
+  // 最後の画をしばらく見せ、下に敷いた最初の静止画へ溶け込ませてから、頭に戻して流す
+  const loopAfterHold = () => {
+    clearTimer()
+    timerRef.current = setTimeout(() => {
+      setVisible(false)
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null
+        const v = videoRef.current
+        if (!v) return
+        v.currentTime = 0
+        v.play().catch(() => setPlaying(false))
+      }, FADE_MS)
+    }, HOLD_MS)
+  }
+
   const toggle = () => {
     const v = videoRef.current
     if (!v) return
-    if (v.paused) v.play().catch(() => {})
-    else v.pause()
+    if (playing) {
+      clearTimer()
+      v.pause()
+      setVisible(true)
+      setPlaying(false)
+    } else {
+      v.play().catch(() => {})
+    }
   }
 
   const src = scene ? `/hero/${scene.clip.id}` : ''
@@ -98,11 +131,11 @@ export default function HeroVideo({ compact }: Props) {
           playsInline
           preload="auto"
           aria-hidden="true"
-          onPlaying={() => { setStarted(true); setStatus('playing') }}
-          onPause={() => setStatus('paused')}
-          onEnded={() => setStatus('ended')}
+          onPlaying={() => { setVisible(true); setPlaying(true) }}
+          onPause={(e) => { if (!e.currentTarget.ended) setPlaying(false) }}
+          onEnded={loopAfterHold}
           className="absolute inset-0 h-full w-full object-cover object-[60%_100%] max-[700px]:object-[50%_100%]"
-          style={{ opacity: started ? 1 : 0 }}
+          style={{ opacity: visible ? 1 : 0, transition: `opacity ${FADE_MS}ms ease` }}
         />
       )}
 
@@ -137,7 +170,7 @@ export default function HeroVideo({ compact }: Props) {
           onClick={toggle}
           className="absolute right-4 top-4 rounded-full border border-white/50 bg-black/45 px-4 py-2.5 text-[13px] text-white hover:bg-black/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
-          {status === 'playing' ? '一時停止' : status === 'ended' ? 'もう一度見る' : '再生'}
+          {playing ? '一時停止' : '再生'}
         </button>
       )}
     </section>
