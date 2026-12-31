@@ -126,8 +126,12 @@ async function main() {
   const days = ['2026-08-16', '2026-08-17', '2026-08-18']
   for (const day of days) {
     const now = new Date(`${day}T00:00:00Z`)
-    const queries = buildWatchlistQueries(now)
+    // 往復の観測は既定では止めてある（OBSERVE_ROUND_TRIP）。ここでは動かした場合を確かめる
+    const queries = buildWatchlistQueries(now, true)
     if (day === days[0]) {
+      const byDefault = buildWatchlistQueries(now)
+      check('既定の観測本数（片道だけ）', byDefault.length, 4)
+      check('既定のうち往復の本数', byDefault.filter((q) => q.returnDate).length, 0)
       check('1日あたりの観測本数（2路線×2出発日×2種類）', queries.length, 8)
       check('うち往復の本数', queries.filter((q) => q.returnDate).length, 4)
       check(
