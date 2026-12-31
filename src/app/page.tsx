@@ -11,6 +11,7 @@ import AIExploreChat from '@/components/AIExploreChat'
 import MultiCityResults from '@/components/MultiCityResults'
 import AlertModal from '@/components/AlertModal'
 import OnboardingModal from '@/components/OnboardingModal'
+import HeroVideo from '@/components/HeroVideo'
 import type { CategorizedFlights, SearchMode, SearchQuery, MultiCityParsedQuery, MultiCitySearchResult, FlightResult, UnifiedQuery } from '@/types'
 import { sortFlights } from '@/lib/sorting'
 
@@ -145,37 +146,6 @@ async function fetchFlights(query: SearchQuery): Promise<CategorizedFlights | nu
   const data = await res.json()
   if (!res.ok) throw new Error(data.error)
   return data.categorized ?? null
-}
-
-const SUBCOPY = [
-  '行けるかも、をさがそう。',
-  '話しかけるだけで、旅が始まる。',
-  'あなたの次の冒険、一緒に探します。',
-]
-
-function RotatingSubcopy() {
-  const [index, setIndex] = useState(0)
-  const [visible, setVisible] = useState(true)
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setVisible(false)
-      setTimeout(() => {
-        setIndex((i) => (i + 1) % SUBCOPY.length)
-        setVisible(true)
-      }, 400)
-    }, 3000)
-    return () => clearInterval(interval)
-  }, [])
-
-  return (
-    <p
-      className="text-gray-500 text-lg transition-opacity duration-400"
-      style={{ opacity: visible ? 1 : 0 }}
-    >
-      {SUBCOPY[index]}
-    </p>
-  )
 }
 
 export default function HomePage() {
@@ -611,6 +581,10 @@ export default function HomePage() {
     }
   }
 
+  // 検索・相談が始まったら映像を縮め、結果が下に押し出されないようにする
+  const heroCompact =
+    searched || isLoading || isMultiCityLoading || !!multiCityResult || !!multiCityError || !!exploreParams
+
   return (
     <div className="min-h-screen flex flex-col">
       <header className="bg-white/80 backdrop-blur-sm border-b border-gray-100 sticky top-0 z-40">
@@ -625,22 +599,18 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-8 space-y-5">
+      <HeroVideo compact={heroCompact} />
 
-        {/* Hero - always visible */}
-        <div className="text-center pt-6 pb-6 bg-gradient-to-b from-white via-indigo-50/30 to-white rounded-3xl">
-          <div className="relative inline-flex items-center justify-center w-16 h-16 bg-indigo-100 rounded-2xl mb-4">
-            <Plane size={32} className="text-indigo-600" style={{ transform: 'rotate(-45deg)' }} />
-            <span className="absolute -top-2 -right-1 text-indigo-300 text-xs animate-float1">✦</span>
-            <span className="absolute -bottom-1 -right-3 text-indigo-200 text-xs animate-float2">✦</span>
-            <span className="absolute -top-1 -left-3 text-indigo-300 text-xs animate-float3">✦</span>
-            <span className="absolute bottom-0 -left-2 text-indigo-200 text-[10px] animate-float4">✦</span>
-          </div>
-          <h1 className="font-bold text-4xl text-gray-900 mb-3">
-            世界は思ったより、<span className="text-indigo-600">近い。</span>
-          </h1>
-          <RotatingSubcopy />
-        </div>
+      <main className="relative z-10 flex-1 max-w-4xl mx-auto w-full px-4 pb-8 -mt-8 space-y-5">
+
+        {/* Search bar */}
+        <SearchBar
+          ref={searchBarRef}
+          onSearch={handleSearch}
+          onMultiCitySearch={handleMultiCitySearch}
+          onExplore={handleExplore}
+          isLoading={isLoading || isMultiCityLoading}
+        />
 
         {/* Mode selector - always visible */}
         <div>
@@ -654,15 +624,6 @@ export default function HomePage() {
             </p>
           )}
         </div>
-
-        {/* Search bar */}
-        <SearchBar
-          ref={searchBarRef}
-          onSearch={handleSearch}
-          onMultiCitySearch={handleMultiCitySearch}
-          onExplore={handleExplore}
-          isLoading={isLoading || isMultiCityLoading}
-        />
 
         {/* AI Explore Chat — shown when date is ambiguous */}
         {exploreParams && (
