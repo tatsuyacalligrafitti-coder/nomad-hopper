@@ -22,6 +22,9 @@ export function clipForHour(hour: number): Clip {
   return [...CLIPS].reverse().find(c => hour >= c.from) ?? CLIPS[CLIPS.length - 1]
 }
 
+// 映像を差し替えたら上げる。端末に残った古い映像が流れるのを防ぐ
+const ASSET_VERSION = 2
+
 // 最後の画を見せておく時間と、最初に戻るときの溶け込みの時間（ミリ秒）
 const HOLD_MS = 3000
 const FADE_MS = 1200
@@ -106,7 +109,7 @@ export default function HeroVideo({ compact }: Props) {
   }
 
   const src = scene ? `/hero/${scene.clip.id}` : ''
-  const still = scene ? `${src}_${showVideo ? 'first' : 'last'}_${scene.size}.webp` : ''
+  const still = scene ? `${src}_${showVideo ? 'first' : 'last'}_${scene.size}.webp?v=${ASSET_VERSION}` : ''
 
   return (
     <section
@@ -126,7 +129,7 @@ export default function HeroVideo({ compact }: Props) {
       {showVideo && (
         <video
           ref={videoRef}
-          src={`${src}_${scene.size}.mp4`}
+          src={`${src}_${scene.size}.mp4?v=${ASSET_VERSION}`}
           muted
           playsInline
           preload="auto"
