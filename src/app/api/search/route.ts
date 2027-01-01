@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { searchAllProviders } from '@/lib/flight-search-orchestrator'
 import { assessPriceValidity } from '@/lib/price-validity'
+import { isMetro, primaryAirport } from '@/lib/metro'
 import type { FlightResult, SearchQuery, CategorizedFlights } from '@/types'
 
 function balanceScore(
@@ -74,15 +75,26 @@ export async function POST(request: NextRequest) {
     // a failure here must never degrade silently (warn) nor block the search.
     if (flights.length > 0) {
       try {
-        const currentPrice = Math.min(...flights.map((f) => f.totalPrice))
+        // 過去の記録は代表空港（羽田・関西）のもの。まとめて探したときは、
+        // 代表空港を使う便の最安値だけを記録と比べる。成田発の安い便を羽田の記録に
+        // 当てると、別の商品を比べて「安い」と言ってしまう。
+        const grouped = isMetro(query.origin) || isMetro(query.destination)
+        const logOrigin = primaryAirport(query.origin)
+        const logDestination = primaryAirport(query.destination)
+        const comparable = grouped
+          ? flights.filter((f) =>
+              (!isMetro(query.origin) || f.segments[0]?.origin === logOrigin) &&
+              (!isMetro(query.destination) || f.segments.some((s) => s.destination === logDestination)))
+          : flights
+        const currentPrice = Math.min(...comparable.map((f) => f.totalPrice))
         // returnDate decides the comparison set: round-trip totals are positioned
         // against round-trip observations only, never against one-way fares.
-        categorized.validityNote = await assessPriceValidity(
-          query.origin,
-          query.destination,
-          currentPrice,
-          query.returnDate,
-        )
+        const note = comparable.length > 0
+          ? await assessPriceValidity(logOrigin, logDestination, currentPrice, query.returnDate)
+          : null
+        categorized.validityNote = note && grouped
+          ? { ...note, basis: { price: currentPrice, origin: logOrigin, destination: logDestination } }
+          : note
       } catch (err) {
         console.warn(
           '[search] 価格妥当性の判定に失敗（検索は継続）:',

@@ -512,7 +512,7 @@ export default function HomePage() {
             const nextLabel = `区間${segmentIndex + 2}`
             // Build itinerary summary for AI context
             const AIRPORT_NAMES: Record<string, string> = {
-              HND:'東京羽田', NRT:'東京成田', KIX:'大阪関西',
+              TYO:'東京', OSA:'大阪', HND:'東京羽田', NRT:'東京成田', KIX:'大阪関西',
               ITM:'大阪伊丹', NGO:'名古屋', FUK:'福岡',
               CTS:'札幌', OKA:'那覇', BKK:'バンコク',
               ICN:'ソウル仁川', GMP:'ソウル金浦',

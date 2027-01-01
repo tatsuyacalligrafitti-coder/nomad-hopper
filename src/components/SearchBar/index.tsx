@@ -1,5 +1,6 @@
 'use client'
 
+import { placeLabel } from '@/lib/metro'
 import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
 import { Search, Loader2, MapPin, Calendar, Users, Plane } from 'lucide-react'
 import type { SearchQuery, ParsedQuery, MultiCityParsedQuery, UnifiedQuery } from '@/types'
@@ -278,13 +279,13 @@ const SearchBar = forwardRef<SearchBarHandle, Props>(function SearchBar(
           {pq.origin && (
             <div className="flex items-center gap-1 bg-green-50 text-green-700 rounded-full px-3 py-1">
               <MapPin size={13} />
-              <span>出発: {pq.origin}</span>
+              <span>出発: {placeLabel(pq.origin)}</span>
             </div>
           )}
           {pq.destination && (
             <div className="flex items-center gap-1 bg-blue-50 text-blue-700 rounded-full px-3 py-1">
               <MapPin size={13} />
-              <span>到着: {pq.destination}</span>
+              <span>到着: {placeLabel(pq.destination)}</span>
             </div>
           )}
           {pq.departureDate && (

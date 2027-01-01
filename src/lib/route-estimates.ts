@@ -128,7 +128,7 @@ const ESTIMATES: Record<string, RouteEstimate> = {
 
 // NRT → HND normalization (treat as same Tokyo metro)
 const ALIASES: Record<string, string> = {
-  NRT: 'HND', ITM: 'KIX', GMP: 'ICN', DME: 'SVO', LGW: 'LHR', ORY: 'CDG',
+  NRT: 'HND', TYO: 'HND', ITM: 'KIX', OSA: 'KIX', GMP: 'ICN', DME: 'SVO', LGW: 'LHR', ORY: 'CDG',
 }
 
 function norm(iata: string): string {

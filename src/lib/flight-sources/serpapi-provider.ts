@@ -1,3 +1,4 @@
+import { toGoogleFlightsId } from '@/lib/metro'
 import type { SearchQuery, FlightResult, FlightSegment, PriceInsights } from '@/types'
 import { aviasalesLink } from '@/lib/travelpayouts'
 import type { FlightProvider } from './base'
@@ -105,8 +106,9 @@ export class SerpAPIProvider implements FlightProvider {
     const isRoundTrip = !!query.returnDate
     const params = new URLSearchParams({
       engine: 'google_flights',
-      departure_id: query.origin,
-      arrival_id: query.destination,
+      // 羽田と成田をまとめて1回で探す（検索の回数は増えない）
+      departure_id: toGoogleFlightsId(query.origin),
+      arrival_id: toGoogleFlightsId(query.destination),
       outbound_date: query.departureDate,
       type: isRoundTrip ? '1' : '2',
       currency: 'JPY',
