@@ -20,7 +20,7 @@ const AIRPORT_MAP: Record<string, string> = {
   山形: 'GAJ',
   福島: 'FKS',
   // ── 関東 ────────────────────────────────
-  東京: 'HND',
+  東京: 'TYO', // 羽田と成田（metro.ts）
   羽田: 'HND',
   成田: 'NRT',
   茨城: 'IBR',
@@ -37,8 +37,9 @@ const AIRPORT_MAP: Record<string, string> = {
   中部: 'NGO',
   セントレア: 'NGO',
   // ── 近畿 ────────────────────────────────
-  大阪: 'KIX',
+  大阪: 'OSA', // 関西と伊丹（metro.ts）
   関西: 'KIX',
+  関空: 'KIX',
   伊丹: 'ITM',
   神戸: 'UKB',
   // ── 中国・四国 ──────────────────────────
@@ -188,10 +189,10 @@ const AIRPORT_MAP: Record<string, string> = {
   エレバン: 'EVN',
   バクー: 'GYD',
   // ── 英語エイリアス ──────────────────────
-  tokyo: 'HND',
+  tokyo: 'TYO',
   haneda: 'HND',
   narita: 'NRT',
-  osaka: 'KIX',
+  osaka: 'OSA',
   kansai: 'KIX',
   itami: 'ITM',
   nagoya: 'NGO',

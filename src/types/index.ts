@@ -92,6 +92,8 @@ export interface ValidityNote {
   sampleCount: number  // number of observations the position is drawn from
   spanDays: number     // days between the oldest and newest observation
   tone: 'low' | 'mid' | 'high'
+  // 羽田・成田をまとめて探したとき、どの空港どうしの比較か。単独の空港なら付かない。
+  basis?: { price: number; origin: string; destination: string }
 }
 
 export interface CategorizedFlights {

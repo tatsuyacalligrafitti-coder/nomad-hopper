@@ -6,6 +6,7 @@ import type { CategorizedFlights, FlightResult, SearchQuery, ValidityNote } from
 import AlertModal from '@/components/AlertModal'
 import BookingOptionsPanel from '@/components/BookingOptionsPanel'
 import PriceHistoryChart from '@/components/PriceHistoryChart'
+import { airportNameWithin, airportTags } from '@/lib/metro'
 
 interface Props {
   categorized: CategorizedFlights | null
@@ -22,8 +23,14 @@ interface Props {
 const VALIDITY_DISCLAIMER =
   '※Tobira自身の観測データに基づく位置情報です。将来の価格を予測するものではありません'
 
-function validityNoteText(note: ValidityNote): string {
-  const prefix = `この価格は、Tobiraが過去${note.spanDays}日間に実測した${note.sampleCount}回の観測の中で`
+function validityNoteText(note: ValidityNote, query?: SearchQuery | null): string {
+  // 羽田・成田をまとめて探したときは、どの空港の記録と比べたかを明記する
+  const from = note.basis && query ? airportNameWithin(query.origin, note.basis.origin) : null
+  const to = note.basis && query ? airportNameWithin(query.destination, note.basis.destination) : null
+  const subject = note.basis
+    ? `${from ? `${from}発` : ''}${to ? `${to}着` : ''}の最安値（¥${Math.round(note.basis.price).toLocaleString()}）は、`
+    : 'この価格は、'
+  const prefix = `${subject}Tobiraが過去${note.spanDays}日間に実測した${note.sampleCount}回の観測の中で`
   // 端のケースは「〜0%の位置」だと不自然。特に percentile=0 は過去最安値更新の瞬間。
   if (note.percentile === 0) return `${prefix}最も安い水準です`
   if (note.percentile === 100) return `${prefix}最も高い水準です`
@@ -32,7 +39,7 @@ function validityNoteText(note: ValidityNote): string {
   return `${prefix}安い方から${note.percentile}%の位置です`
 }
 
-function ValidityNoteBox({ note }: { note: ValidityNote }) {
+function ValidityNoteBox({ note, query }: { note: ValidityNote; query?: SearchQuery | null }) {
   // Subtle tone accent, matching the restraint of the existing guidance notes.
   const toneStyle =
     note.tone === 'low'
@@ -42,7 +49,7 @@ function ValidityNoteBox({ note }: { note: ValidityNote }) {
         : 'border-slate-200 bg-slate-50 text-slate-700'
   return (
     <div className={`rounded-xl border px-4 py-3 ${toneStyle}`}>
-      <p className="text-xs font-medium leading-relaxed">{validityNoteText(note)}</p>
+      <p className="text-xs font-medium leading-relaxed">{validityNoteText(note, query)}</p>
       <p className="mt-1 text-[11px] leading-relaxed text-gray-400">{VALIDITY_DISCLAIMER}</p>
     </div>
   )
@@ -132,6 +139,11 @@ function TpCard({ flight, badge, showBusinessBadge, isOneWay, query }: { flight:
               <p className="text-xs text-gray-400 mt-0.5">{seg.flightNumber}</p>
             )}
             <p className="text-xs text-gray-400 mt-1">{formatDepDate(seg.departingAt)}</p>
+            {(query ? airportTags(query.origin, query.destination, flight) : []).length > 0 && (
+              <p className="text-xs font-semibold text-gray-700 mt-1">
+                {(query ? airportTags(query.origin, query.destination, flight) : []).join(' → ')}
+              </p>
+            )}
           </div>
         </div>
 
@@ -388,7 +400,7 @@ export default function FlightResults({ categorized, isLoading, error, query, mo
               種類ごとに記録・比較を分ける対応が入るまでは、根拠のない位置づけを
               見せずに黙る。判定は価格ラベルの片道/往復と同じ query.returnDate を使う。 */}
           {!query?.returnDate && categorized!.validityNote && (
-            <ValidityNoteBox note={categorized!.validityNote} />
+            <ValidityNoteBox note={categorized!.validityNote} query={query} />
           )}
           {CATEGORIES.map((cfg) => (
             <CategorySection

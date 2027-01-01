@@ -1,6 +1,7 @@
 // Client-safe: no heavy imports. Used by MultiCityResults for Japanese city display.
 export const IATA_JP_NAMES: Record<string, string> = {
   // 日本
+  TYO: '東京', OSA: '大阪',
   HND: '東京 羽田', NRT: '東京 成田', KIX: '大阪', ITM: '大阪伊丹',
   CTS: '札幌', FUK: '福岡', NGO: '名古屋', OKA: '那覇',
   SDJ: '仙台', HIJ: '広島', KOJ: '鹿児島', OIT: '大分',

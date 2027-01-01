@@ -1,3 +1,4 @@
+import { metroFromName } from '@/lib/metro'
 import { NextRequest } from 'next/server'
 import {
   parseSearchQuery,
@@ -113,6 +114,11 @@ function resolveCity(fragment: string): string | null {
   if (!trimmed) return null
 
   const bare = stripDecoration(trimmed)
+
+  // 0. 空港が複数ある都市（東京＝羽田・成田）。下の表は都市名を1つの空港に決めて
+  //    しまうので、必ず先に見る。空港名（羽田・成田など）はここでは一致しない。
+  const metro = metroFromName(trimmed) ?? metroFromName(bare)
+  if (metro) return metro
 
   // 1. Full airport DB (English city/airport names, bare IATA codes)
   const fromDB = resolveFromDB(trimmed)

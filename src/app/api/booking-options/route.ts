@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { recordPriceGap } from '@/lib/price-gap-log'
+import { toGoogleFlightsId } from '@/lib/metro'
 
 interface RequestBody {
   bookingToken?: string
@@ -73,8 +74,8 @@ export async function POST(req: NextRequest): Promise<NextResponse<ResponseBody>
   const isRoundTrip = !!returnDate
   const baseParams: Record<string, string> = {
     engine: 'google_flights',
-    departure_id: origin,
-    arrival_id: destination,
+    departure_id: toGoogleFlightsId(origin),
+    arrival_id: toGoogleFlightsId(destination),
     outbound_date: outboundDate,
     type: isRoundTrip ? '1' : '2',
     currency: 'JPY',

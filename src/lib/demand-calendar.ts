@@ -362,6 +362,8 @@ const AIRPORT_COUNTRY: Record<string, Country> = {
   HND: 'JP',
   NRT: 'JP',
   KIX: 'JP',
+  TYO: 'JP',
+  OSA: 'JP',
   CEB: 'PH',
   MNL: 'PH',
   HAN: 'VN',

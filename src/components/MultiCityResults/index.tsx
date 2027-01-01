@@ -6,6 +6,7 @@ import { DndContext, closestCenter, MouseSensor, TouchSensor, KeyboardSensor, us
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { IATA_JP_NAMES } from '@/lib/iata-names'
+import { airportTags } from '@/lib/metro'
 import { aviasalesLink } from '@/lib/travelpayouts'
 import { getRouteEstimate, getPriceBadge, getPriceBadgeLabel, getPriceBadgeColor } from '@/lib/route-estimates'
 import type { MultiCitySearchResult, MultiCitySegmentResult, SearchMode } from '@/types'
@@ -700,6 +701,11 @@ export default function MultiCityResults({ result, isLoading, error, onReSearch,
                                       <span className="ml-1.5 font-medium text-gray-700">{carrier}</span>
                                     )}
                                   </p>
+                                  {airportTags(seg.origin, seg.destination, flight).length > 0 && (
+                                    <p className="text-xs font-semibold text-gray-700">
+                                      {airportTags(seg.origin, seg.destination, flight).join(' → ')}
+                                    </p>
+                                  )}
                                   {duration > 0 && (
                                     <p className="text-xs text-gray-400">所要 {formatDuration(duration)}</p>
                                   )}
@@ -815,6 +821,9 @@ export default function MultiCityResults({ result, isLoading, error, onReSearch,
                                             )}
                                             {fc && <span className="font-medium">{fc}</span>}
                                             <span className="text-gray-400">{fs === 0 ? '直行' : `${fs}回乗継`}</span>
+                                            {airportTags(seg.origin, seg.destination, f).map((tag) => (
+                                              <span key={tag} className="font-semibold text-gray-700">{tag}</span>
+                                            ))}
                                           </p>
                                           {fd > 0 && (
                                             <p className="text-xs text-gray-400">所要 {formatDuration(fd)}</p>
