@@ -13,7 +13,9 @@ interface Clip {
 
 const CLIPS: Clip[] = [
   { id: 'dawn', from: 5 },
-  { id: 'day', from: 10 },
+  // 昼の関空の映像は、いまは出さない（2027-01-01）。素材は public/hero/day_* に残してある。
+  // 戻すときは次の行を有効にする:
+  // { id: 'day', from: 10 },
   { id: 'night', from: 17 },
 ]
 
