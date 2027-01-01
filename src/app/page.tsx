@@ -58,7 +58,10 @@ const MODE_HINTS: Record<SearchMode, string> = {
 
 function unifiedToSearchQuery(uq: UnifiedQuery, rawQuery: string): SearchQuery {
   const dep = uq.legs[0]
-  const ret = uq.type === 'round-trip' ? uq.legs.find(l => l.date_role === 'arrival') : undefined
+  // 帰りは「往復の2つめの区間」で決める。date_role の印では決めない（本番で実測）:
+  //   - 往復でも2区間とも 'departure' で返り、印だけを見ると帰りの日付が落ちる
+  //   - 片道の「3/10に着きたい」は 'arrival' で返り、印を見ると同日帰りの往復になる
+  const ret = uq.type === 'round-trip' ? uq.legs[1] : undefined
   return {
     origin: dep.origin,
     destination: dep.destination,
