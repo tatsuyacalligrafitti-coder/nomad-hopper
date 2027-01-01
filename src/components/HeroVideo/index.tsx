@@ -12,11 +12,11 @@ interface Clip {
 }
 
 const CLIPS: Clip[] = [
-  { id: 'dawn', from: 5 },
+  { id: 'dawn', from: 6 },
   // 昼の関空の映像は、いまは出さない（2027-01-01）。素材は public/hero/day_* に残してある。
   // 戻すときは次の行を有効にする:
   // { id: 'day', from: 10 },
-  { id: 'night', from: 17 },
+  { id: 'night', from: 18 },
 ]
 
 // from の昇順で、いまの時刻を含む最後の1件。どれより早い時刻は前日からの続きとして末尾を使う
@@ -51,6 +51,7 @@ export default function HeroVideo({ compact }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [scene, setScene] = useState<Scene | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const shownIdRef = useRef<string | null>(null)
   const [visible, setVisible] = useState(false)
   const [playing, setPlaying] = useState(false)
 
@@ -61,14 +62,39 @@ export default function HeroVideo({ compact }: Props) {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const params = new URLSearchParams(window.location.search)
     const shared = params.has('q')
+    const clip = pickClip(params)
+    shownIdRef.current = clip.id
     /* eslint-disable-next-line react-hooks/set-state-in-effect */
     setScene({
-      clip: pickClip(params),
+      clip,
       size: window.matchMedia('(max-width: 700px)').matches ? 'sp' : 'pc',
       playable: !(saveData || reduced || shared),
     })
   }, [])
 
+  // 開いたままの画面でも、時間帯が変わったら映像を替える。
+  // スマホは前に開いた画面をそのまま出すことが多いので、画面に戻ったときにも見直す
+  useEffect(() => {
+    const refresh = () => {
+      if (document.hidden) return
+      const clip = pickClip(new URLSearchParams(window.location.search))
+      if (clip.id === shownIdRef.current) return
+      shownIdRef.current = clip.id
+      setVisible(false)
+      setPlaying(false)
+      setScene(s => (s ? { ...s, clip } : s))
+    }
+    const interval = setInterval(refresh, 60_000)
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [])
+
+  const clipId = scene?.clip.id
   const showVideo = scene !== null && scene.playable && !compact
 
   // 自動再生を断られたとき（iPhoneの低電力モードなど）は静止画に切り替える
@@ -79,14 +105,14 @@ export default function HeroVideo({ compact }: Props) {
         setScene(s => (s ? { ...s, playable: false } : s))
       }
     })
-  }, [showVideo])
+  }, [showVideo, clipId])
 
   const clearTimer = () => {
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = null
   }
 
-  useEffect(() => clearTimer, [showVideo])
+  useEffect(() => clearTimer, [showVideo, clipId])
 
   // 最後の画をしばらく見せ、下に敷いた最初の静止画へ溶け込ませてから、頭に戻して流す
   const loopAfterHold = () => {
@@ -136,6 +162,7 @@ export default function HeroVideo({ compact }: Props) {
       )}
       {showVideo && (
         <video
+          key={scene.clip.id}
           ref={videoRef}
           src={`${src}_${scene.size}.mp4?v=${ASSET_VERSION}`}
           muted
