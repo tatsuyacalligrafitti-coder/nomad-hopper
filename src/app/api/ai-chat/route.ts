@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server'
 import type { CategorizedFlights, SearchQuery } from '@/types'
+import { toJstDateString } from '@/lib/date-jst'
 
 const BASE_SYSTEM = `あなたはNomad Hopperの旅行AIアシスタントです。
 ユーザーの航空券探しや旅行計画を日本語でサポートします。
@@ -37,6 +38,14 @@ queryは片道なら必ず「YYYY年MM月DD日にXXからYYへ」形式の自然
 </explore_mode>
 また返答の末尾に「出発日と出発地が決まったら、すぐに検索できます！」を添える。`
 
+// 今日の日付を渡さないと、年を省いた「2月10日」を過去の年で組み立ててしまう。
+function todayRule(): string {
+  return `今日は${toJstDateString(Date.now())}（日本時間）です。
+ユーザーが年を言わずに日付を伝えたときは、今日以降でいちばん近いその日付の年を使う。過去の日付で検索ボタンを作ることは禁止。
+
+`
+}
+
 interface ChatMessage {
   role: 'user' | 'assistant'
   content: string
@@ -58,7 +67,9 @@ function buildSystemPrompt(context: Context | undefined, multiCityContext?: stri
     ? `以下は現在ユーザーが見ているマルチシティ旅程の情報です：\n${multiCityContext}\nこの情報を踏まえて回答してください。\n\n`
     : ''
 
-  if (!context?.query) return multiCityPrefix + BASE_SYSTEM
+  const base = todayRule() + BASE_SYSTEM
+
+  if (!context?.query) return multiCityPrefix + base
 
   const { query, categorized } = context
   const lines: string[] = [
@@ -90,7 +101,7 @@ function buildSystemPrompt(context: Context | undefined, multiCityContext?: stri
     }
   }
 
-  return multiCityPrefix + BASE_SYSTEM + '\n' + lines.join('\n')
+  return multiCityPrefix + base + '\n' + lines.join('\n')
 }
 
 export async function POST(request: NextRequest) {
