@@ -6,6 +6,7 @@ import type { CategorizedFlights, FlightResult, SearchQuery, ValidityNote } from
 import AlertModal from '@/components/AlertModal'
 import BookingOptionsPanel from '@/components/BookingOptionsPanel'
 import PriceHistoryChart from '@/components/PriceHistoryChart'
+import SaleForecastBox from '@/components/SaleForecastBox'
 import { airportNameWithin, airportTags } from '@/lib/metro'
 
 interface Props {
@@ -402,6 +403,7 @@ export default function FlightResults({ categorized, isLoading, error, query, mo
           {!query?.returnDate && categorized!.validityNote && (
             <ValidityNoteBox note={categorized!.validityNote} query={query} />
           )}
+          {query && <SaleForecastBox categorized={categorized!} query={query} />}
           {CATEGORIES.map((cfg) => (
             <CategorySection
               key={cfg.key}
